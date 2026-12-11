@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
 @import '@fontsource/instrument-serif/400-italic.css';
-@import '@fontsource/luckiest-guy';
 
 /*
   Tokens medidos en el esquema de Canva que mandó la organización (ver README).
@@ -11,7 +10,6 @@
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-logo: 'Luckiest Guy', 'Inter Variable', sans-serif;
 
   --color-amarillo: #ffd23f;
   --color-amarillo-hondo: #c99a12;

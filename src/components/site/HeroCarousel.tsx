@@ -50,10 +50,10 @@ export function HeroCarousel() {
         Foto {i + 1} de {HERO.length}: {HERO[i].alt}
       </p>
 
-      <div className="frame relative flex min-h-[100svh] max-w-[1240px] flex-col justify-center pt-24 pb-24 sm:pt-28">
+      <div className="frame relative flex min-h-[100svh] max-w-[1240px] flex-col justify-center pt-24 pb-32 sm:pt-28 sm:pb-24">
         <motion.div initial={{ opacity: 0, y: 24, rotate: -2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ type: 'spring', duration: 0.9, bounce: 0.35 }} className="origin-bottom-left">
           <h1>
-            <LogoEvento className="text-[clamp(2.6rem,8.4vw,5.4rem)]" />
+            <LogoEvento className="w-[min(84vw,24rem)] -ml-[2%] sm:w-[clamp(22rem,38vw,32rem)]" />
           </h1>
         </motion.div>
 
@@ -86,7 +86,7 @@ export function HeroCarousel() {
 
       <div className="no-print absolute inset-x-0 bottom-6">
         <div className="frame flex max-w-[1240px] items-center justify-end gap-3">
-          <span className="mr-auto hidden text-xs text-crema/60 sm:block">Fotos de ejemplo</span>
+          <span className="mr-2 hidden text-xs text-crema/60 sm:block">Fotos de ejemplo</span>
           <button onClick={() => setPausa((p) => !p)} className="grid size-9 place-items-center rounded-full border border-white/25 bg-tinta/40 hover:bg-tinta/70" aria-label={pausa ? 'Reanudar el carrusel' : 'Pausar el carrusel'}>
             {pausa ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
           </button>

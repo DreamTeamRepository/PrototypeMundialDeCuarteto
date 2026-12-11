@@ -78,9 +78,9 @@ export function DemoPill() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="demo-panel"
-        className="flex h-10 items-center gap-2 rounded-full bg-tinta px-3.5 sm:h-11 sm:px-4 text-xs font-bold tracking-wide text-crema uppercase shadow-[0_10px_30px_-10px_rgb(0_0_0/0.6)] ring-2 ring-amarillo/80 transition hover:bg-noche"
+        className="flex h-10 w-10 items-center justify-center gap-2 rounded-full bg-tinta sm:h-11 sm:w-auto sm:px-4 text-xs font-bold tracking-wide text-crema uppercase shadow-[0_10px_30px_-10px_rgb(0_0_0/0.6)] ring-2 ring-amarillo/80 transition hover:bg-noche"
       >
-        <FlaskConical className="size-4 text-amarillo" aria-hidden /> <span className="hidden sm:inline">Prototipo · demo</span><span className="sm:hidden">Demo</span>
+        <FlaskConical className="size-4 text-amarillo" aria-hidden /> <span className="sr-only sm:not-sr-only">Prototipo · demo</span>
       </button>
     </div>
   )

@@ -6,7 +6,7 @@ de diseño que mandó la organización: tres páginas propias y una plataforma d
 
 > Todo es front-end con datos de ejemplo. No hay backend, no se manda ningún mail y los videos no salen del navegador
 > (`localStorage` + IndexedDB). Las inscripciones del panel son ficticias. Las fotos son de Unsplash, con crédito en el pie,
-> hasta tener las del campeonato. El logo está redibujado con tipografía (provisional).
+> hasta tener las del campeonato. El logo está vectorizado desde el esquema (provisional, hasta tener el archivo original).
 
 ## Vistas
 
@@ -27,7 +27,7 @@ igual que en el esquema. Vocabulario del dominio en [`GLOSSARY.md`](GLOSSARY.md)
 ## Stack
 
 Vite 8 + React 19 + TypeScript + Tailwind CSS 4 + Motion + lucide-react + react-router, la misma base que `PrototypeSigma`.
-Tipografías: Inter (títulos y texto), Instrument Serif itálica (acentos) y Luckiest Guy (logo provisional). Mapa de OpenStreetMap.
+Tipografías: Inter (títulos y texto) e Instrument Serif itálica (acentos). El logo es un SVG vectorizado desde el esquema (`public/brand/logo-mundial.svg`, provisional hasta tener el original). Mapa de OpenStreetMap.
 
 ## Comandos
 

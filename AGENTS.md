@@ -18,6 +18,8 @@ Pedido original (PDF), research, scripts y capturas: `../Workbench/projects/mund
 - `src/state/store.ts`: estado en `localStorage`, sincronizado entre pestañas. `useDemo` cachea el selector por estado.
   `actions.ts`: borrador, validaciones por paso, confirmar, estados. `selectors.ts`: filtros, resumen y CSV.
 - `src/lib/videos.ts`: los videos van a IndexedDB (no entran en `localStorage`).
+- `public/brand/logo-mundial.svg`: el logo, vectorizado desde el esquema con `build-logo.mjs` (Workbench). No se edita a mano:
+  se regenera, o se reemplaza por el archivo original cuando llegue.
 - `src/components/site/`: menú, pie, portada, cinta y bloques compartidos. `components/inscripcion/`: un componente por paso.
 - `src/screens/`: `Inicio`, `Categorias`, `Reglamento`, `inscripcion/Inscripcion`, `organizacion/Panel`.
 - Exportar desde un archivo de componentes solo componentes: helpers y constantes van a `lib/`, `data/` o `state/`.
