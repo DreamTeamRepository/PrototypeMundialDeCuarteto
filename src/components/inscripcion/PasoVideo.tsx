@@ -10,8 +10,10 @@ import { editarBorrador } from '@/state/actions'
 type Subida = { nombre: string; bytes: number; progreso: number }
 
 /** Paso 2 · Subir el video. Carga obligatoria, con barra de avance (simulada: el archivo no sale del navegador). */
-export function PasoVideo({ b, error }: { b: Borrador; error?: string }) {
+export function PasoVideo({ b, error, onSubiendo }: { b: Borrador; error?: string; onSubiendo: (v: boolean) => void }) {
   const [subida, setSubida] = useState<Subida | null>(null)
+  const subiendo = !!subida
+  useEffect(() => onSubiendo(subiendo), [subiendo, onSubiendo])
   const [rechazo, setRechazo] = useState<string | null>(null)
   const [arrastrando, setArrastrando] = useState(false)
   const [url, setUrl] = useState<string | null>(null)
@@ -33,19 +35,21 @@ export function PasoVideo({ b, error }: { b: Borrador; error?: string }) {
     }
   }, [blobKey])
 
-  useEffect(() => () => void (timer.current && clearInterval(timer.current)), [])
+  useEffect(
+    () => () => {
+      if (timer.current) clearInterval(timer.current)
+      onSubiendo(false)
+    },
+    [onSubiendo],
+  )
 
   async function elegir(file: File) {
     setRechazo(null)
     const tipoOk = VIDEO.formatos.includes(file.type) || /\.(mp4|mov|webm)$/i.test(file.name)
     if (!tipoOk) return setRechazo(`Ese archivo no es un video ${VIDEO.formatosTexto}.`)
     if (file.size > VIDEO.maxMB * 1048576) return setRechazo(`El video pesa ${formatMB(file.size)}: el máximo es ${VIDEO.maxMB} MB.`)
-    let segundos = 0
-    try {
-      segundos = await duracionDe(file)
-    } catch {
-      /* algunos .mov no se pueden leer en el navegador: se acepta y lo revisa la organización */
-    }
+    // Algunos .mov no se pueden leer en el navegador (duración 0): se aceptan y los revisa la organización.
+    const segundos = await duracionDe(file)
     if (segundos > VIDEO.maxSegundos + 1) return setRechazo(`El video dura ${formatDuracion(segundos)}: el máximo es ${formatDuracion(VIDEO.maxSegundos)}.`)
 
     // Subida simulada: avanza según el peso, entre 3 y 7 segundos.

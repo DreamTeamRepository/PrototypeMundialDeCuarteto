@@ -29,11 +29,18 @@ export function Inscripcion() {
   const [confirmada, setConfirmada] = useState<TInscripcion | null>(null)
   const [paso, setPaso] = useState(1)
   const [intentado, setIntentado] = useState<Record<number, boolean>>({})
+  const [subiendo, setSubiendo] = useState(false)
   const tituloRef = useRef<HTMLHeadingElement>(null)
 
+  const categoriaPedida: CategoriaId | null = pedida === 'pista' || pedida === 'escenario' ? pedida : null
   useEffect(() => {
-    abrirBorrador(pedida === 'pista' || pedida === 'escenario' ? (pedida as CategoriaId) : null)
-  }, [pedida])
+    abrirBorrador(categoriaPedida)
+  }, [categoriaPedida])
+  // Si se reinicia la demo con la inscripción abierta, el borrador desaparece: se arranca uno nuevo.
+  const sinBorrador = !borrador && !confirmada
+  useEffect(() => {
+    if (sinBorrador) abrirBorrador(null)
+  }, [sinBorrador])
 
   const errores = useMemo(() => (borrador ? erroresDatos(borrador) : {}), [borrador])
 
@@ -134,7 +141,7 @@ export function Inscripcion() {
           ) : !borrador ? null : paso === 1 ? (
             <PasoDatos b={borrador} errores={intentado[1] ? errores : {}} />
           ) : paso === 2 ? (
-            <PasoVideo b={borrador} error={intentado[2] ? 'Falta subir el video.' : undefined} />
+            <PasoVideo b={borrador} error={intentado[2] ? 'Falta subir el video.' : undefined} onSubiendo={setSubiendo} />
           ) : paso === 3 ? (
             <PasoTerminos b={borrador} mostrarErrores={!!intentado[3]} />
           ) : (
@@ -151,8 +158,8 @@ export function Inscripcion() {
             ) : (
               <span />
             )}
-            <Button variant="tinta" size="lg" onClick={siguiente}>
-              Continuar <ArrowRight className="size-5" aria-hidden />
+            <Button variant="tinta" size="lg" onClick={siguiente} disabled={paso === 2 && subiendo}>
+              {paso === 2 && subiendo ? 'Subiendo el video…' : 'Continuar'} <ArrowRight className="size-5" aria-hidden />
             </Button>
           </div>
         )}

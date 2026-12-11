@@ -49,5 +49,5 @@ Cloudflare Pages, proyecto `mundial-cuarteto` en la cuenta de Phyros, con integr
 | Build output directory | `dist` |
 | Variable de entorno | `NODE_VERSION=22` |
 
-- URL: <https://mundialcuarteto.phyros.net>. Sin `404.html`, Pages sirve `index.html` en cualquier ruta (SPA).
+- URL: <https://mundial-cuarteto.phyros.net>. Sin `404.html`, Pages sirve `index.html` en cualquier ruta (SPA).
 - `public/_headers` y `public/robots.txt` piden no indexar.

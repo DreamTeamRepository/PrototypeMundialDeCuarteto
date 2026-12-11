@@ -13,7 +13,7 @@ export const REGLAMENTO: Seccion[] = [
     titulo: 'Qué es el campeonato',
     parrafos: [
       `El ${EVENTO.nombre} es una competencia de parejas de cuarteto, el género nacido en Córdoba e inscripto en 2025 como Patrimonio Cultural Inmaterial de la Humanidad por la UNESCO.`,
-      `Lo producen la ${EVENTO.produccion.join(', la ').replace(/, la ([^,]+)$/, ' y $1')}. La comercialización está a cargo de ${EVENTO.comercializacion[0]}.`,
+      `Lo producen la Municipalidad de San Francisco, Bomberos Voluntarios y el Gigante Bomberos. La comercialización está a cargo de ${EVENTO.comercializacion[0]}.`,
       `La final se baila el ${EVENTO.fechaCorta} en el ${EVENTO.lugar}, ${EVENTO.ciudad}.`,
     ],
   },
@@ -43,7 +43,7 @@ export const REGLAMENTO: Seccion[] = [
     numero: 4,
     titulo: 'Cómo inscribirse y plazos',
     parrafos: [
-      'La inscripción es online y gratuita [a confirmar]. Se completa en cinco pasos: datos de los dos integrantes, carga del video, aceptación de las bases, confirmación y comprobante por mail.',
+      'La inscripción es online. Costo de inscripción: [a definir]. Se completa en cinco pasos: datos de los dos integrantes, carga del video, aceptación de las bases, confirmación y comprobante por mail.',
       'Apertura de la convocatoria: [fecha a definir]. Cierre de la convocatoria: [fecha a definir]. No se aceptan inscripciones fuera de plazo.',
     ],
     accion: 'inscripcion',
@@ -101,7 +101,7 @@ export const REGLAMENTO: Seccion[] = [
     numero: 10,
     titulo: 'Uso de imagen y datos personales',
     parrafos: [
-      'Al inscribirse, los integrantes autorizan a la organización a usar los videos y las imágenes de la competencia para difundir el campeonato, sin fines comerciales [a confirmar].',
+      'Al inscribirse, los integrantes autorizan a la organización a usar los videos y las imágenes de la competencia para difundir el campeonato. Alcance y plazo de la autorización: [a definir].',
       'Los datos personales se usan solo para gestionar el campeonato, según la Ley 25.326 de Protección de Datos Personales.',
     ],
   },

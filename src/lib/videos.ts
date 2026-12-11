@@ -24,23 +24,24 @@ async function tx<T>(modo: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
 }
 
 export const guardarVideo = (key: string, file: Blob) => tx('readwrite', (s) => s.put(file, key))
-export const leerVideo = (key: string) => tx<Blob | undefined>('readonly', (s) => s.get(key))
+/** Sin IndexedDB (algunos modos privados) devuelve undefined: se muestra el aviso de video simulado. */
+export const leerVideo = (key: string) => tx<Blob | undefined>('readonly', (s) => s.get(key)).catch(() => undefined)
 export const borrarVideos = () => tx('readwrite', (s) => s.clear())
 
-/** Duración del video leyendo sus metadatos en el navegador. */
+/** Duración del video leyendo sus metadatos en el navegador. Si no se puede leer (o tarda más de 8 s), devuelve 0. */
 export function duracionDe(file: Blob): Promise<number> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const url = URL.createObjectURL(file)
     const v = document.createElement('video')
+    const fin = (segundos: number) => {
+      clearTimeout(t)
+      URL.revokeObjectURL(url)
+      resolve(Number.isFinite(segundos) ? segundos : 0)
+    }
+    const t = setTimeout(() => fin(0), 8000)
     v.preload = 'metadata'
-    v.onloadedmetadata = () => {
-      URL.revokeObjectURL(url)
-      resolve(v.duration)
-    }
-    v.onerror = () => {
-      URL.revokeObjectURL(url)
-      reject(new Error('No se pudo leer el video'))
-    }
+    v.onloadedmetadata = () => fin(v.duration)
+    v.onerror = () => fin(0)
     v.src = url
   })
 }

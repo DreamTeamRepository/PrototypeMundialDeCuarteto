@@ -2,6 +2,7 @@ import { EVENTO } from '@/data/evento'
 import type { AdultoResponsable, Borrador, CategoriaId, Estado, Inscripcion, Integrante } from '@/data/types'
 import { edadAl, esFechaValida } from '@/lib/fechas'
 import { borrarVideos } from '@/lib/videos'
+import { inscripcionRepetida } from './selectors'
 import { getState, initialState, setState } from './store'
 
 const integranteVacio = (): Integrante => ({ nombre: '', apellido: '', dni: '', nacimiento: '', email: '', celular: '', ciudad: '', provincia: '' })
@@ -19,11 +20,11 @@ export function nuevoBorrador(categoria: CategoriaId | null): Borrador {
   }
 }
 
-/** Arranca o retoma la inscripción. Si llega con una categoría (desde una tarjeta), la deja elegida. */
+/** Arranca o retoma la inscripción. Si llega con una categoría (desde un botón de categoría), esa manda. */
 export function abrirBorrador(categoria: CategoriaId | null) {
   setState((s) => {
-    if (s.borrador) return categoria && !s.borrador.categoria ? { ...s, borrador: { ...s.borrador, categoria } } : s
-    return { ...s, borrador: nuevoBorrador(categoria) }
+    if (!s.borrador) return { ...s, borrador: nuevoBorrador(categoria) }
+    return categoria && s.borrador.categoria !== categoria ? { ...s, borrador: { ...s.borrador, categoria } } : s
   })
 }
 
@@ -72,8 +73,8 @@ export const pasoCompleto = {
 
 /** Confirma la inscripción: pasa el borrador a la lista y devuelve la inscripción nueva. */
 export function confirmarInscripcion(): Inscripcion | null {
-  const { borrador: b, ultimoCodigo } = getState()
-  if (!b || !b.categoria || !b.video || !pasoCompleto[1](b) || !pasoCompleto[3](b)) return null
+  const { borrador: b, ultimoCodigo, inscripciones } = getState()
+  if (!b || !b.categoria || !b.video || !pasoCompleto[1](b) || !pasoCompleto[3](b) || inscripcionRepetida(inscripciones, b)) return null
   const n = ultimoCodigo + 1
   const insc: Inscripcion = {
     id: b.id,

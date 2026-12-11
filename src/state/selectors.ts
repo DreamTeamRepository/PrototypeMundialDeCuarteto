@@ -1,5 +1,5 @@
 import { CATEGORIAS } from '@/data/evento'
-import type { CategoriaId, Estado, Inscripcion } from '@/data/types'
+import type { Borrador, CategoriaId, Estado, Inscripcion } from '@/data/types'
 import { normalize } from '@/lib/utils'
 
 export const ESTADOS: Record<Estado, { nombre: string; orden: number }> = {
@@ -36,8 +36,20 @@ export function resumen(lista: Inscripcion[]) {
   }
 }
 
+/** La misma pareja (los dos DNI, en cualquier orden) ya inscripta en esa categoría. */
+export function inscripcionRepetida(lista: Inscripcion[], b: Pick<Borrador, 'categoria' | 'integrantes'>) {
+  const dnis = (ii: Borrador['integrantes']) =>
+    ii
+      .map((i) => i.dni.replace(/\D/g, ''))
+      .sort()
+      .join('|')
+  const clave = dnis(b.integrantes)
+  return lista.find((i) => i.categoria === b.categoria && dnis(i.integrantes) === clave) ?? null
+}
+
+/* Una celda que empieza con = + - @ se ejecutaría como fórmula al abrir el CSV en Excel: se le antepone un apóstrofo. */
 const csvCelda = (v: string | number) => {
-  const s = String(v)
+  const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v)
   return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 

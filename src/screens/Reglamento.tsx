@@ -79,14 +79,14 @@ export function Reglamento() {
 
   return (
     <>
-      <header className="relative isolate overflow-hidden bg-tinta pt-40 pb-16 text-crema sm:pt-48 sm:pb-20">
+      <header className="relative isolate overflow-hidden bg-tinta pt-40 pb-16 text-crema sm:pt-48 sm:pb-20 print:bg-white print:pt-0 print:pb-4 print:text-tinta">
         <img src="/fotos/luces.webp" alt="" className="no-print absolute inset-0 -z-20 size-full object-cover opacity-45" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,#0e0a18_5%,rgb(14_10_24/0.5))]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,#0e0a18_5%,rgb(14_10_24/0.5))] print:hidden" />
         <div className="frame flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="kicker text-amarillo">Bases del concurso</p>
+            <p className="kicker text-amarillo print:text-rosa-texto">Bases del concurso</p>
             <h1 className="titulo mt-3 text-[clamp(3rem,8vw,5.6rem)]">Reglamento</h1>
-            <p className="mt-4 max-w-xl text-lg text-crema/85">
+            <p className="mt-4 max-w-xl text-lg text-crema/85 print:text-tinta">
               {EVENTO.nombre} · {EVENTO.fechaCorta} · {EVENTO.lugar}, {EVENTO.ciudad}.
             </p>
           </div>
@@ -105,7 +105,7 @@ export function Reglamento() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[280px_1fr] lg:gap-16">
+        <div className="mt-10 grid gap-10 lg:grid-cols-[280px_1fr] lg:gap-16 print:block">
           <aside className="no-print lg:sticky lg:top-24 lg:self-start">
             <div className="lg:hidden">
               <button
@@ -131,7 +131,7 @@ export function Reglamento() {
             </nav>
           </aside>
 
-          <article className="max-w-[68ch]">
+          <article className="max-w-[68ch] print:max-w-none">
             {REGLAMENTO.map((s) => (
               <section key={s.id} id={s.id} aria-labelledby={`${s.id}-t`} className="print-break scroll-mt-24 border-b border-line py-8 first:pt-0 last:border-0">
                 <h2 id={`${s.id}-t`} className="titulo flex items-baseline gap-3 text-2xl sm:text-3xl">

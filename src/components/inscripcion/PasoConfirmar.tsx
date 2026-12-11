@@ -5,7 +5,8 @@ import type { Borrador } from '@/data/types'
 import { fechaLarga } from '@/lib/fechas'
 import { cn, formatDuracion, formatMB } from '@/lib/utils'
 import { esMenor, pasoCompleto } from '@/state/actions'
-import { nombreDePareja } from '@/state/selectors'
+import { inscripcionRepetida, nombreDePareja } from '@/state/selectors'
+import { useDemo } from '@/state/store'
 import { Button } from '@/components/ui/button'
 
 function Bloque({ n, titulo, ok, onEditar, children }: { n: number; titulo: string; ok: boolean; onEditar: () => void; children: ReactNode }) {
@@ -30,7 +31,8 @@ function Bloque({ n, titulo, ok, onEditar, children }: { n: number; titulo: stri
 export function PasoConfirmar({ b, ir, onConfirmar }: { b: Borrador; ir: (p: number) => void; onConfirmar: () => void }) {
   const ok = { 1: pasoCompleto[1](b), 2: pasoCompleto[2](b), 3: pasoCompleto[3](b) }
   const faltan = ([1, 2, 3] as const).filter((p) => !ok[p])
-  const listo = faltan.length === 0
+  const repetida = useDemo((s) => (ok[1] ? inscripcionRepetida(s.inscripciones, b) : null))
+  const listo = faltan.length === 0 && !repetida
   const [a, c] = b.integrantes
 
   return (
@@ -73,7 +75,12 @@ export function PasoConfirmar({ b, ir, onConfirmar }: { b: Borrador; ir: (p: num
       </Bloque>
 
       <div className="rounded-[24px] bg-tinta p-6 text-crema sm:p-8">
-        {listo ? (
+        {repetida ? (
+          <p id="confirmar-bloqueado" className="flex items-start gap-2 text-lg">
+            <Lock className="mt-1 size-5 shrink-0 text-amarillo" aria-hidden />
+            Esta pareja ya está inscripta en {CATEGORIAS[repetida.categoria].nombre} (código {repetida.codigo}). Si quieren competir en la otra categoría, cámbienla en el paso 1.
+          </p>
+        ) : listo ? (
           <p className="text-lg">
             Todo listo. Al confirmar, {nombreDePareja(b)} quedan inscriptos en <strong className="text-amarillo">{CATEGORIAS[b.categoria!].nombre}</strong> y les llega un mail con el comprobante.
           </p>

@@ -16,7 +16,13 @@ export function HeroCarousel() {
   const reduce = useReducedMotion()
   const [pausa, setPausa] = useState(false)
   const [hover, setHover] = useState(false)
+  // Mientras pasa solo no se anuncia cada foto; se anuncia cuando la persona usa los controles.
+  const [manual, setManual] = useState(false)
   const ir = useCallback((n: number) => setI((n + HERO.length) % HERO.length), [])
+  const elegir = (n: number) => {
+    setManual(true)
+    ir(n)
+  }
 
   useEffect(() => {
     if (pausa || hover || reduce) return
@@ -40,7 +46,7 @@ export function HeroCarousel() {
         />
       </AnimatePresence>
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(14_10_24/0.92)_0%,rgb(14_10_24/0.7)_45%,rgb(14_10_24/0.25)_100%),linear-gradient(0deg,rgb(14_10_24/0.95)_0%,transparent_40%)]" />
-      <p className="sr-only" aria-live="polite">
+      <p className="sr-only" aria-live={manual ? 'polite' : 'off'}>
         Foto {i + 1} de {HERO.length}: {HERO[i].alt}
       </p>
 
@@ -80,22 +86,23 @@ export function HeroCarousel() {
 
       <div className="no-print absolute inset-x-0 bottom-6">
         <div className="frame flex max-w-[1240px] items-center justify-end gap-3">
+          <span className="mr-auto hidden text-xs text-crema/60 sm:block">Fotos de ejemplo</span>
           <button onClick={() => setPausa((p) => !p)} className="grid size-9 place-items-center rounded-full border border-white/25 bg-tinta/40 hover:bg-tinta/70" aria-label={pausa ? 'Reanudar el carrusel' : 'Pausar el carrusel'}>
             {pausa ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
           </button>
           <div className="flex items-center gap-2" role="group" aria-label="Elegir foto">
             {HERO.map((h, n) => (
-              <button key={h.src} onClick={() => ir(n)} aria-label={`Foto ${n + 1}`} aria-current={n === i || undefined} className="grid h-9 place-items-center px-0.5">
+              <button key={h.src} onClick={() => elegir(n)} aria-label={`Foto ${n + 1}`} aria-current={n === i || undefined} className="grid h-9 place-items-center px-0.5">
                 <span className={cn('block h-2 rounded-full transition-all duration-300', n === i ? 'w-9 bg-amarillo' : 'w-2 bg-white/50 hover:bg-white/80')} />
               </button>
             ))}
           </div>
         </div>
       </div>
-      <button onClick={() => ir(i - 1)} className="no-print absolute top-1/2 left-3 hidden size-14 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-tinta/40 hover:bg-tinta/70 lg:grid" aria-label="Foto anterior">
+      <button onClick={() => elegir(i - 1)} className="no-print absolute top-1/2 left-3 hidden size-14 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-tinta/40 hover:bg-tinta/70 lg:grid" aria-label="Foto anterior">
         <ChevronLeft className="size-6" aria-hidden />
       </button>
-      <button onClick={() => ir(i + 1)} className="no-print absolute top-1/2 right-3 hidden size-14 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-tinta/40 hover:bg-tinta/70 lg:grid" aria-label="Foto siguiente">
+      <button onClick={() => elegir(i + 1)} className="no-print absolute top-1/2 right-3 hidden size-14 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-tinta/40 hover:bg-tinta/70 lg:grid" aria-label="Foto siguiente">
         <ChevronRight className="size-6" aria-hidden />
       </button>
     </section>
