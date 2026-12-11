@@ -1,0 +1,53 @@
+# PrototypeMundialDeCuarteto · Sitio e inscripción del Mundial de Baile de Cuarteto
+
+Prototipo **descartable** del sitio del **Mundial de Baile de Cuarteto** (19 y 20 de marzo de 2027, Gigante Bomberos,
+San Francisco, Córdoba), armado como propuesta para la Municipalidad de San Francisco. Sigue el árbol del sitio y el esquema
+de diseño que mandó la organización: tres páginas propias y una plataforma de inscripción en cinco pasos.
+
+> Todo es front-end con datos de ejemplo. No hay backend, no se manda ningún mail y los videos no salen del navegador
+> (`localStorage` + IndexedDB). Las inscripciones del panel son ficticias. Las fotos son de Unsplash, con crédito en el pie,
+> hasta tener las del campeonato. El logo está redibujado con tipografía (provisional).
+
+## Vistas
+
+| Ruta | Qué es |
+|---|---|
+| `/` | **Inicio**: portada con carrusel, cinta, categorías, "¿Listos para subir a la pista?", el campeonato, del video a la gran final, fecha y lugar con mapa |
+| `/categorias` | **Categorías**: pista y escenario una debajo de la otra (`#pista`, `#escenario`), comparativa rápida y acceso al reglamento |
+| `/reglamento` | **Reglamento**: 12 puntos con índice que acompaña al leer y "Descargar reglamento PDF" (imprime la página). Texto de ejemplo |
+| `/inscripcion` | **Inscripción** en 5 pasos: datos de los dos integrantes (con adulto responsable si hay menores), video con barra de avance, términos, confirmación bloqueada hasta completar 1-3 y pantalla final con el mail simulado. `?categoria=pista` la abre con la categoría elegida |
+| `/organizacion` | **Panel de la organización**: inscriptos, filtros, video, preseleccionar, elegir finalistas y exportar CSV |
+
+Las vistas comparten el estado entre pestañas: con la inscripción en una y el panel en otra, la inscripción nueva aparece sola.
+El botón **Prototipo · demo** (abajo a la izquierda) lleva a las tres vistas y reinicia la demo.
+
+Lo que falta definir (cierre de la convocatoria, edades, contacto, Instagram, premios) se muestra resaltado como `[a definir]`,
+igual que en el esquema. Vocabulario del dominio en [`GLOSSARY.md`](GLOSSARY.md).
+
+## Stack
+
+Vite 8 + React 19 + TypeScript + Tailwind CSS 4 + Motion + lucide-react + react-router, la misma base que `PrototypeSigma`.
+Tipografías: Inter (títulos y texto), Instrument Serif itálica (acentos) y Luckiest Guy (logo provisional). Mapa de OpenStreetMap.
+
+## Comandos
+
+```bash
+pnpm install
+pnpm dev        # http://localhost:5173
+pnpm build      # tsc -b + vite build → dist/
+pnpm lint       # oxlint
+pnpm preview
+```
+
+## Deploy
+
+Cloudflare Pages, proyecto `mundial-cuarteto` en la cuenta de Phyros, con integración Git: cada push a `main` se publica solo.
+
+| Campo | Valor |
+|---|---|
+| Build command | `pnpm build` |
+| Build output directory | `dist` |
+| Variable de entorno | `NODE_VERSION=22` |
+
+- URL: <https://mundialcuarteto.phyros.net>. Sin `404.html`, Pages sirve `index.html` en cualquier ruta (SPA).
+- `public/_headers` y `public/robots.txt` piden no indexar.

@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource/luckiest-guy';
+
+/*
+  Tokens medidos en el esquema de Canva que mandó la organización (ver README).
+  Rosa y violeta "fuertes" son los de las superficies con texto blanco chico: el rosa del esquema no llega a AA.
+  El amarillo nunca lleva texto blanco encima.
+*/
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-logo: 'Luckiest Guy', 'Inter Variable', sans-serif;
+
+  --color-amarillo: #ffd23f;
+  --color-amarillo-hondo: #c99a12;
+  --color-rosa: #ff2d7a;
+  --color-rosa-fuerte: #e0186a;
+  --color-rosa-texto: #c8125a;
+  --color-violeta: #7a3cf5;
+  --color-violeta-fuerte: #5b2bd6;
+  --color-naranja: #ff872d;
+  --color-turquesa: #1dd3bf;
+  --color-tinta: #0e0a18;
+  --color-noche: #1a1328;
+  --color-crema: #fbf4e6;
+  --color-crema-2: #f3e8d3;
+
+  --color-bg: #fbf4e6;
+  --color-surface: #ffffff;
+  --color-fg: #0e0a18;
+  --color-muted: #5a5266;
+  --color-line: #e4d8c2;
+  --color-ok: #137a52;
+  --color-ok-soft: #dcf3e8;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbe3e1;
+
+  --animate-cinta: cinta 38s linear infinite;
+  @keyframes cinta {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  @apply bg-bg text-fg font-sans antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+button:not(:disabled),
+[role='button'] {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-amarillo);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-cinta { animation: none; }
+}
+
+@layer components {
+  /* Títulos del esquema: grotesca negra, apretada y en mayúsculas. */
+  .titulo {
+    @apply font-sans font-black uppercase leading-[0.92] tracking-[-0.045em];
+  }
+  .kicker {
+    @apply text-xs font-bold uppercase tracking-[0.32em];
+  }
+  .serif-acento {
+    @apply font-serif font-normal normal-case italic tracking-normal;
+  }
+  .frame {
+    @apply mx-auto w-full max-w-[1120px] px-5 sm:px-8;
+  }
+  /* Dato que falta: va visible, como en el esquema. */
+  .pendiente {
+    @apply rounded bg-amarillo/70 px-1 font-bold text-tinta [box-decoration-break:clone];
+  }
+  .on-dark .pendiente {
+    @apply bg-transparent px-0 text-amarillo;
+  }
+}
+
+/* "Descargar reglamento PDF" imprime la página: fuera el menú, el pie y los botones. */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .print-break { break-inside: avoid; }
+}
