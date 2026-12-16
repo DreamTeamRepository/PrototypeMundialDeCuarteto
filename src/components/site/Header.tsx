@@ -2,8 +2,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { ButtonLink } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { CtaInscripcion } from './CtaInscripcion'
 import { LogoChico } from './Logo'
 
 const NAV = [
@@ -52,14 +52,14 @@ export function Header() {
               </NavLink>
             ),
           )}
-          <ButtonLink to="/inscripcion" size="sm" className="px-5">
+          <CtaInscripcion size="sm" className="px-5">
             Inscríbete aquí
-          </ButtonLink>
+          </CtaInscripcion>
         </nav>
         <div className="flex items-center gap-2 md:hidden">
-          <ButtonLink to="/inscripcion" size="sm" className="h-9 px-3.5 text-xs">
+          <CtaInscripcion size="sm" className="h-9 px-3.5 text-xs" anuncio="Bases">
             Inscríbete
-          </ButtonLink>
+          </CtaInscripcion>
           <button onClick={() => setOpen(!open)} className="grid size-10 place-items-center rounded-full hover:bg-white/10" aria-expanded={open} aria-controls="menu-movil" aria-label={open ? 'Cerrar menú' : 'Abrir menú'}>
             {open ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
           </button>

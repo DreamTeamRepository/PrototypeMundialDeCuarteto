@@ -4,10 +4,14 @@ import type { CategoriaId } from './types'
 export const EVENTO = {
   nombre: 'Mundial de Baile de Cuarteto',
   ciudad: 'San Francisco, Córdoba',
-  fechaCorta: '19 y 20 de marzo de 2027',
-  fechaLarga: 'Vie 19 y sáb 20 de marzo · 2027',
+  // En la reunión del 14/12/2026 se dijo que la final pasó del 19 y 20 de marzo al 19 y 20 de abril (a confirmar:
+  // caen lunes y martes, por eso no se muestra el día de la semana).
+  fechaCorta: '19 y 20 de abril de 2027',
+  fechaLarga: '19 y 20 de abril · 2027',
+  fechaDias: '19 y 20',
+  fechaMes: 'de abril',
   /** Día de la final: contra esta fecha se calcula si un integrante es menor de edad. */
-  final: '2027-03-19',
+  final: '2027-04-19',
   lugar: 'Gigante Bomberos',
   direccion: 'Av. Garibaldi 306, esquina Independencia',
   coords: { lat: -31.42776, lon: -62.07756 },

@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { ArrowRight, BookOpen, Check } from 'lucide-react'
 import { CtaFinal } from '@/components/site/bloques'
+import { CtaInscripcion } from '@/components/site/CtaInscripcion'
 import { ButtonLink } from '@/components/ui/button'
 import { Dato } from '@/components/ui/Pendiente'
 import { CATEGORIAS, EVENTO, type Categoria } from '@/data/evento'
@@ -39,9 +40,18 @@ function BloqueCategoria({ c, invertido }: { c: Categoria; invertido?: boolean }
           <p className="mt-5 text-sm">
             <span className="font-bold">Rangos de edad:</span> <Dato valor={EVENTO.rangosEdad} falta="a definir según las bases" />
           </p>
-          <ButtonLink to={`/inscripcion?categoria=${c.id}`} variant={rosa ? 'rosa' : 'tinta'} className="mt-8">
+          <CtaInscripcion
+            to={`/inscripcion?categoria=${c.id}`}
+            variant={rosa ? 'rosa' : 'tinta'}
+            className="mt-8"
+            anuncio={
+              <>
+                Ver los requisitos en las bases <ArrowRight className="size-4" aria-hidden />
+              </>
+            }
+          >
             Inscribirme en {rosa ? 'pista' : 'escenario'} <ArrowRight className="size-4" aria-hidden />
-          </ButtonLink>
+          </CtaInscripcion>
         </motion.div>
       </div>
     </section>

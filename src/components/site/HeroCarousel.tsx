@@ -1,11 +1,12 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { ButtonLink } from '@/components/ui/button'
 import { Dato } from '@/components/ui/Pendiente'
 import { EVENTO } from '@/data/evento'
 import { HERO } from '@/data/fotos'
+import { ANUNCIO } from '@/lib/modo'
 import { cn } from '@/lib/utils'
+import { CtaInscripcion } from './CtaInscripcion'
 import { LogoEvento } from './Logo'
 
 const INTERVALO = 6000
@@ -73,13 +74,21 @@ export function HeroCarousel() {
         <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-crema/90 sm:text-xl">{EVENTO.descripcion}</p>
 
         <div className="on-dark mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <ButtonLink id="hero-cta" to="/inscripcion" size="lg">
+          <CtaInscripcion
+            id="hero-cta"
+            size="lg"
+            anuncio={
+              <>
+                Conocé las bases <ArrowRight className="size-5" aria-hidden />
+              </>
+            }
+          >
             Inscríbete aquí <ArrowRight className="size-5" aria-hidden />
-          </ButtonLink>
+          </CtaInscripcion>
           <p className="text-sm leading-snug text-crema/80">
-            Convocatoria abierta hasta
+            {ANUNCIO ? 'Inscripciones desde' : 'Convocatoria abierta hasta'}
             <br />
-            <Dato valor={EVENTO.cierreConvocatoria} falta="fecha a definir" />
+            <Dato valor={ANUNCIO ? EVENTO.aperturaConvocatoria : EVENTO.cierreConvocatoria} falta="fecha a definir" />
           </p>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-rou
 import { DemoPill } from '@/components/site/DemoPill'
 import { SiteLayout } from '@/components/site/SiteLayout'
 import { Toaster } from '@/components/ui/overlay'
+import { ANUNCIO } from '@/lib/modo'
 import { Categorias } from '@/screens/Categorias'
 import { Inicio } from '@/screens/Inicio'
 import { Reglamento } from '@/screens/Reglamento'
@@ -13,7 +14,7 @@ function Raiz() {
   return (
     <>
       <Outlet />
-      <DemoPill />
+      {!ANUNCIO && <DemoPill />}
       <Toaster />
     </>
   )
@@ -31,8 +32,8 @@ const router = createBrowserRouter([
           { path: '/reglamento', element: <Reglamento /> },
         ],
       },
-      { path: '/inscripcion', element: <Inscripcion /> },
-      { path: '/organizacion', element: <Panel /> },
+      // En la landing de anuncio la inscripción y el panel no existen: cualquier enlace viejo vuelve al inicio.
+      ...(ANUNCIO ? [] : [{ path: '/inscripcion', element: <Inscripcion /> }, { path: '/organizacion', element: <Panel /> }]),
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

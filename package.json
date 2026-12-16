@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:anuncio": "tsc -b && vite build --mode anuncio --outDir dist-anuncio",
     "lint": "oxlint",
     "preview": "vite preview"
   },

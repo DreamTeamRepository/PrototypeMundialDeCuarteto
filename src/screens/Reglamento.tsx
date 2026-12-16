@@ -2,9 +2,10 @@ import { ArrowRight, Download, FileWarning, List } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ButtonLink, Button } from '@/components/ui/button'
-import { ConPendientes } from '@/components/ui/Pendiente'
+import { ConPendientes, Dato } from '@/components/ui/Pendiente'
 import { EVENTO } from '@/data/evento'
 import { REGLAMENTO, type Seccion } from '@/data/reglamento'
+import { ANUNCIO } from '@/lib/modo'
 import { cn } from '@/lib/utils'
 
 /** Sección que se está leyendo, para marcarla en el índice. */
@@ -56,6 +57,12 @@ function Accion({ s }: { s: Seccion }) {
       <Link to="/categorias" className="mt-5 inline-flex items-center gap-1.5 font-bold underline decoration-rosa decoration-2 underline-offset-4 hover:text-rosa-texto">
         Ver las categorías en detalle <ArrowRight className="size-4" aria-hidden />
       </Link>
+    )
+  if (s.accion === 'inscripcion' && ANUNCIO)
+    return (
+      <p className="mt-6 inline-flex rounded-full bg-amarillo px-4 py-2 text-sm font-bold text-tinta">
+        Inscripciones desde&nbsp;<Dato valor={EVENTO.aperturaConvocatoria} falta="fecha a definir" />
+      </p>
     )
   if (s.accion === 'inscripcion')
     return (

@@ -1,9 +1,11 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { ButtonLink } from '@/components/ui/button'
+import { Dato } from '@/components/ui/Pendiente'
 import { EVENTO } from '@/data/evento'
+import { ANUNCIO } from '@/lib/modo'
+import { CtaInscripcion } from './CtaInscripcion'
 
-/** Cinta amarilla: "Todo el país baila cuarteto · 19 y 20 de marzo de 2027 · San Francisco, Córdoba", en movimiento continuo. */
+/** Cinta amarilla: "Todo el país baila cuarteto · <fecha> · San Francisco, Córdoba", en movimiento continuo. */
 export function Cinta() {
   const items = ['Todo el país baila cuarteto', EVENTO.fechaCorta, EVENTO.ciudad]
   const fila = (oculta: boolean) => (
@@ -37,14 +39,31 @@ export function CtaFinal() {
           <br />
           subir a la <span className="serif-acento text-[1.08em]">pista</span>?
         </h2>
-        <ButtonLink to="/inscripcion" variant="tinta" size="lg" className="mt-9">
+        <CtaInscripcion
+          variant="tinta"
+          size="lg"
+          className="mt-9"
+          anuncio={
+            <>
+              Leé el reglamento <ArrowRight className="size-5" aria-hidden />
+            </>
+          }
+        >
           Inscríbete aquí <ArrowRight className="size-5" aria-hidden />
-        </ButtonLink>
+        </CtaInscripcion>
         <p className="mt-5 rounded-full bg-tinta/25 px-4 py-1.5 text-sm font-medium">
-          Bases y condiciones:{' '}
-          <Link to="/reglamento" className="font-bold underline decoration-2 underline-offset-4 hover:decoration-amarillo">
-            leé el reglamento
-          </Link>
+          {ANUNCIO ? (
+            <>
+              Inscripciones desde <Dato valor={EVENTO.aperturaConvocatoria} falta="fecha a definir" />
+            </>
+          ) : (
+            <>
+              Bases y condiciones:{' '}
+              <Link to="/reglamento" className="font-bold underline decoration-2 underline-offset-4 hover:decoration-amarillo">
+                leé el reglamento
+              </Link>
+            </>
+          )}
         </p>
       </div>
     </section>

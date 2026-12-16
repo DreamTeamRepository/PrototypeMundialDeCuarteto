@@ -10,6 +10,7 @@ Pedido original (PDF), research, scripts y capturas: `../Workbench/projects/mund
 - `pnpm dev` · `pnpm build` (incluye `tsc -b`) · `pnpm lint` (oxlint). Antes de commitear: build y lint sin errores ni warnings.
 - pnpm, no npm ni yarn. Al agregar dependencias, versiones exactas (`-E`) con al menos 7 días publicadas.
 - Recorrido con capturas y axe: `node shoot.mjs` en la carpeta `scripts/` del Workbench, con `pnpm dev --port 5193` corriendo.
+- Landing de anuncio: `pnpm build:anuncio` (→ `dist-anuncio/`) y `node anuncio-check.mjs <url>` en la misma carpeta del Workbench (sin enlaces a la inscripción, sin marca de demo, axe). Se publica con `wrangler pages deploy` (ver README).
 
 ## Estructura
 
@@ -25,6 +26,8 @@ Pedido original (PDF), research, scripts y capturas: `../Workbench/projects/mund
 - Exportar desde un archivo de componentes solo componentes: helpers y constantes van a `lib/`, `data/` o `state/`.
 
 ## Convenciones
+
+- Dos modos de compilación (`src/lib/modo.ts`): demo (por defecto) y anuncio (`--mode anuncio`). Un botón que lleva a la inscripción va con `CtaInscripcion`, nunca con un `ButtonLink` a `/inscripcion` directo: en el modo anuncio tiene que llevar a las bases.
 
 - El pedido manda: la guía (árbol del sitio) gana sobre el esquema cuando no coinciden. Textos del pedido, literales.
 - Colores solo vía tokens de `src/index.css`. El amarillo nunca lleva texto blanco. Sobre superficies con texto blanco chico

@@ -1,6 +1,6 @@
 # PrototypeMundialDeCuarteto · Sitio e inscripción del Mundial de Baile de Cuarteto
 
-Prototipo **descartable** del sitio del **Mundial de Baile de Cuarteto** (19 y 20 de marzo de 2027, Gigante Bomberos,
+Prototipo **descartable** del sitio del **Mundial de Baile de Cuarteto** (19 y 20 de abril de 2027, a confirmar; Gigante Bomberos,
 San Francisco, Córdoba), armado como propuesta para la Municipalidad de San Francisco. Sigue el árbol del sitio y el esquema
 de diseño que mandó la organización: tres páginas propias y una plataforma de inscripción en cinco pasos.
 
@@ -34,10 +34,20 @@ Tipografías: Inter (títulos y texto) e Instrument Serif itálica (acentos). El
 ```bash
 pnpm install
 pnpm dev        # http://localhost:5173
-pnpm build      # tsc -b + vite build → dist/
+pnpm build      # tsc -b + vite build → dist/ (prototipo completo, demo)
+pnpm build:anuncio  # landing de anuncio → dist-anuncio/
 pnpm lint       # oxlint
 pnpm preview
 ```
+
+## Dos modos
+
+| Modo | Comando | Qué tiene | Dónde |
+|---|---|---|---|
+| **Demo** (por defecto) | `pnpm build` | Todo: las tres páginas, la inscripción, el panel y el botón "Prototipo · demo" | <https://mundial-cuarteto.phyros.net> |
+| **Anuncio** (etapa 1) | `pnpm build:anuncio` | Las tres páginas sin inscripción ni panel y sin la marca de demo. Los botones "Inscríbete aquí" llevan a las bases y dicen "Inscripciones desde [fecha]"; `/inscripcion` y `/organizacion` vuelven al inicio | <https://mundial-cuarteto-landing.pages.dev> |
+
+El modo sale de `import.meta.env.MODE` (`src/lib/modo.ts`); los botones de inscripción pasan por `components/site/CtaInscripcion.tsx`.
 
 ## Deploy
 
@@ -51,3 +61,14 @@ Cloudflare Pages, proyecto `mundial-cuarteto` en la cuenta de Phyros, con integr
 
 - URL: <https://mundial-cuarteto.phyros.net>. Sin `404.html`, Pages sirve `index.html` en cualquier ruta (SPA).
 - `public/_headers` y `public/robots.txt` piden no indexar.
+
+### Landing de anuncio
+
+Proyecto de Cloudflare Pages `mundial-cuarteto-landing` (cuenta de Phyros), **sin integración con Git**: se publica a mano.
+
+```bash
+pnpm build:anuncio
+npx wrangler pages deploy dist-anuncio --project-name mundial-cuarteto-landing --branch main
+```
+
+Sigue con `noindex` (`public/_headers`, `public/robots.txt` e `index.html`). Para publicarla en el dominio del evento: sacar esos tres, agregar el dominio en el proyecto de Pages y que la Municipalidad cree el CNAME.

@@ -117,7 +117,7 @@ export function Inicio() {
             <motion.div {...aparece} className="rounded-[28px] bg-tinta p-8 text-crema">
               <p className="kicker text-rosa">Fecha</p>
               <p className="titulo mt-4 text-[clamp(2.4rem,4.5vw,3.4rem)]">
-                Vie 19 y sáb 20 <span className="text-amarillo">de marzo</span>
+                {EVENTO.fechaDias} <span className="text-amarillo">{EVENTO.fechaMes}</span>
               </p>
               <p className="mt-4 text-sm font-semibold tracking-[0.3em] text-amarillo">2027</p>
             </motion.div>
