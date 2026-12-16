@@ -48,8 +48,9 @@ await paso('organizacion', async () => {
     await shot(n, true)
     await axe(tab)
   }
-  const t = await (async () => { await page.getByRole('button', { name: 'Jurado', exact: true }).click(); return texto() })()
-  if (!t.includes('Discrepancia')) fallas.push('no aparece la discrepancia del seed')
+  await page.getByRole('button', { name: 'Jurado', exact: true }).click()
+  await page.getByRole('heading', { name: 'Discrepancias' }).waitFor()
+  if ((await page.getByText(/^Tercer jurado:/).count()) === 0) fallas.push('no aparece la discrepancia del seed (con su tercer jurado)')
 })
 await paso('ranking-acta', async () => {
   await page.getByRole('button', { name: 'Ranking', exact: true }).click()
