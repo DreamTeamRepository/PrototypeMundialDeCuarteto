@@ -56,3 +56,40 @@ export type Borrador = {
   video: VideoInfo | null
   aceptaciones: { reglamento: boolean; imagen: boolean; datos: boolean }
 }
+
+/* Jurado y evaluación (ver el modelo de evaluación del jurado en el vault). */
+
+export type Rol = 'organizacion' | 'jurado' | 'auditor'
+
+/** Sesión simulada: en la demo se entra eligiendo una cuenta de ejemplo. */
+export type Sesion = { rol: Rol; nombre: string; email: string; juradoId?: string }
+
+export type Jurado = { id: string; nombre: string; email: string; categorias: CategoriaId[]; activo: boolean }
+
+/** Un video asignado a un jurado. `tercero`: se sumó por discrepancia entre los dos primeros. */
+export type Asignacion = {
+  id: string
+  inscripcionId: string
+  juradoId: string
+  creada: string
+  estado: 'pendiente' | 'evaluada' | 'excusada'
+  motivoExcusa?: string
+  tercero?: boolean
+}
+
+/** Puntaje de 1 a 10 por criterio, en el orden de `CATEGORIAS[c].evalua`. */
+export type Evaluacion = { asignacionId: string; puntajes: number[]; comentario: string; fecha: string }
+
+export type ConfigJurado = {
+  /** Jurados por video. */
+  juradosPorVideo: number
+  /** Diferencia (sobre 10) a partir de la cual se suma un tercer jurado. */
+  umbral: number
+  /** Preseleccionadas por categoría. */
+  cupo: number
+  /** Compensa jurados más duros o más blandos. */
+  normalizar: boolean
+}
+
+/** Registro de auditoría: solo se agregan filas. */
+export type EntradaAuditoria = { id: string; fecha: string; usuario: string; accion: string; detalle: string }

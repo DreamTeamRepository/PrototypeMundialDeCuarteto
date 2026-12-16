@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { seedInscripciones } from '@/data/seed'
-import type { Borrador, Inscripcion } from '@/data/types'
+import { JURADOS_DEMO, seedEvaluacion, seedInscripciones } from '@/data/seed'
+import type { Asignacion, Borrador, ConfigJurado, EntradaAuditoria, Evaluacion, Inscripcion, Jurado, Sesion } from '@/data/types'
 
 /**
  * Estado de la demo. Vive en localStorage y se sincroniza entre pestañas: con la inscripción en una pestaña
@@ -14,14 +14,30 @@ export type DemoState = {
   borrador: Borrador | null
   /** Contador para los códigos MBC-xxxx. */
   ultimoCodigo: number
+  sesion: Sesion | null
+  jurados: Jurado[]
+  asignaciones: Asignacion[]
+  evaluaciones: Evaluacion[]
+  config: ConfigJurado
+  auditoria: EntradaAuditoria[]
 }
 
 const KEY = 'mundial-cuarteto-demo'
-const VERSION = 1
+const VERSION = 2
 
 export function initialState(): DemoState {
-  const inscripciones = seedInscripciones(new Date())
-  return { version: VERSION, inscripciones, borrador: null, ultimoCodigo: inscripciones.length }
+  const hoy = new Date()
+  const inscripciones = seedInscripciones(hoy)
+  return {
+    version: VERSION,
+    inscripciones,
+    borrador: null,
+    ultimoCodigo: inscripciones.length,
+    sesion: null,
+    jurados: JURADOS_DEMO,
+    ...seedEvaluacion(inscripciones, hoy),
+    config: { juradosPorVideo: 2, umbral: 2.5, cupo: 8, normalizar: false },
+  }
 }
 
 function load(): DemoState {

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { FlaskConical, LayoutDashboard, Globe, PenLine, RotateCcw, X } from 'lucide-react'
+import { FlaskConical, Gavel, LayoutDashboard, Globe, PenLine, RotateCcw, X, KeyRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { reiniciarDemo } from '@/state/actions'
@@ -8,10 +8,12 @@ import { toast } from '@/state/store'
 const VISTAS = [
   { to: '/', label: 'Sitio del campeonato', icon: Globe, desc: 'Inicio, categorías y reglamento' },
   { to: '/inscripcion', label: 'Inscripción', icon: PenLine, desc: 'Los 5 pasos, con carga del video' },
-  { to: '/organizacion', label: 'Panel de la organización', icon: LayoutDashboard, desc: 'Inscriptos, videos, finalistas y CSV' },
+  { to: '/organizacion', label: 'Panel de la organización', icon: LayoutDashboard, desc: 'Inscripciones, jurado, ranking, finalistas y auditoría' },
+  { to: '/jurado', label: 'Vista del jurado', icon: Gavel, desc: 'El lote de videos y el puntaje por criterio' },
+  { to: '/login', label: 'Cuentas de demo', icon: KeyRound, desc: 'Entrá como organización, jurado o auditoría' },
 ]
 
-/** Aviso fijo de que es un prototipo, con el acceso a las tres vistas. */
+/** Aviso fijo de que es un prototipo, con el acceso a las vistas y a las cuentas de demo. */
 export function DemoPill() {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -42,7 +44,7 @@ export function DemoPill() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="titulo text-lg">Prototipo</p>
-                <p className="mt-1 text-sm leading-snug text-muted">Propuesta del sitio y la inscripción. Los datos son de ejemplo y nada sale de este navegador.</p>
+                <p className="mt-1 text-sm leading-snug text-muted">Propuesta del sitio, la inscripción y la plataforma del jurado. Los datos son de ejemplo y nada sale de este navegador.</p>
               </div>
               <button onClick={() => setOpen(false)} className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-crema-2" aria-label="Cerrar">
                 <X className="size-4" aria-hidden />

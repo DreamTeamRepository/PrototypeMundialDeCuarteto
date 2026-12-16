@@ -10,6 +10,7 @@ Pedido original (PDF), research, scripts y capturas: `../Workbench/projects/mund
 - `pnpm dev` · `pnpm build` (incluye `tsc -b`) · `pnpm lint` (oxlint). Antes de commitear: build y lint sin errores ni warnings.
 - pnpm, no npm ni yarn. Al agregar dependencias, versiones exactas (`-E`) con al menos 7 días publicadas.
 - Recorrido con capturas y axe: `node shoot.mjs` en la carpeta `scripts/` del Workbench, con `pnpm dev --port 5193` corriendo.
+- Demo completa (login, panel con pestañas, jurado, auditoría): `node demo-check.mjs <url>` en la misma carpeta, con `vite preview` de `dist/`.
 - Landing de anuncio: `pnpm build:anuncio` (→ `dist-anuncio/`) y `node anuncio-check.mjs <url>` en la misma carpeta del Workbench (sin enlaces a la inscripción, sin marca de demo, axe). Se publica con `wrangler pages deploy` (ver README).
 
 ## Estructura
@@ -27,6 +28,7 @@ Pedido original (PDF), research, scripts y capturas: `../Workbench/projects/mund
 
 ## Convenciones
 
+- Sesión simulada: `/organizacion` (organización y auditoría, esta en solo lectura) y `/jurado` piden una cuenta de demo (`CUENTAS_DEMO` en `data/seed.ts`); `RequiereRol` manda al login. Todo lo que cambia la evaluación pasa por `state/actions.ts` y deja una fila en `auditoria` (nunca se edita ni se borra).
 - Dos modos de compilación (`src/lib/modo.ts`): demo (por defecto) y anuncio (`--mode anuncio`). Un botón que lleva a la inscripción va con `CtaInscripcion`, nunca con un `ButtonLink` a `/inscripcion` directo: en el modo anuncio tiene que llevar a las bases.
 
 - El pedido manda: la guía (árbol del sitio) gana sobre el esquema cuando no coinciden. Textos del pedido, literales.

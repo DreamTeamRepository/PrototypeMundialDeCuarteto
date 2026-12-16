@@ -16,9 +16,27 @@ de diseño que mandó la organización: tres páginas propias y una plataforma d
 | `/categorias` | **Categorías**: pista y escenario una debajo de la otra (`#pista`, `#escenario`), comparativa rápida y acceso al reglamento |
 | `/reglamento` | **Reglamento**: 12 puntos con índice que acompaña al leer y "Descargar reglamento PDF" (imprime la página). Texto de ejemplo |
 | `/inscripcion` | **Inscripción** en 5 pasos: datos de los dos integrantes (con adulto responsable si hay menores), video con barra de avance, términos, confirmación bloqueada hasta completar 1-3 y pantalla final con el mail simulado. `?categoria=pista` la abre con la categoría elegida |
-| `/organizacion` | **Panel de la organización**: inscriptos, filtros, video, preseleccionar, elegir finalistas y exportar CSV |
+| `/login` | **Ingreso** con las **cuentas de demo** a la vista (organización, cuatro jurados y auditoría). Google y mail están simulados |
+| `/organizacion` | **Panel de la organización** (pide sesión), en pestañas: **Inscripciones** (resumen, filtros, ficha, estado de la evaluación y CSV), **Jurado** (avance por jurado, reparto, discrepancias, alta), **Ranking** (nota por categoría, cupo, finalistas con motivo si se aparta del orden, acta CSV con huella SHA-256), **Auditoría** (registro que solo agrega filas) y **Configuración** (jurados por video, umbral, cupo, normalización). `?tab=` abre una pestaña. La cuenta de auditoría lo ve en solo lectura |
+| `/jurado` | **Vista del jurado** (pide sesión): su lote anonimizado (solo código y categoría), avance, puntaje de 1 a 10 por criterio, comentario interno, corrección y excusa |
 
 Las vistas comparten el estado entre pestañas: con la inscripción en una y el panel en otra, la inscripción nueva aparece sola.
+Su video queda "procesando" unos segundos (lo que en el sitio real hace el worker) y después entra solo al reparto del jurado.
+
+### Cuentas de demo
+
+Cualquiera puede entrar desde `/login` (o desde el botón **Prototipo · demo**), sin contraseña:
+
+| Cuenta | Rol | Qué ve |
+|---|---|---|
+| Marina Sosa · `organizacion@mundial.demo` | Organización | Todo el panel |
+| Laura Funes · `laura.funes@jurado.demo` | Jurado | Pista y escenario |
+| Diego Arce · `diego.arce@jurado.demo` | Jurado | Pista |
+| Paula Méndez · `paula.mendez@jurado.demo` | Jurado | Escenario |
+| Hernán Rivas · `hernan.rivas@jurado.demo` | Jurado | Pista y escenario |
+| Auditoría municipal · `auditoria@mundial.demo` | Auditoría | Todo el panel, en solo lectura |
+
+Los datos de ejemplo (30 inscripciones, el reparto, evaluaciones a medio hacer con una discrepancia y una excusa, y el registro de auditoría) salen de `src/data/seed.ts`. El modelo de evaluación sigue el documento del vault `Modelo de evaluacion del jurado.md`.
 El botón **Prototipo · demo** (abajo a la izquierda) lleva a las tres vistas y reinicia la demo.
 
 Lo que falta definir (cierre de la convocatoria, edades, contacto, Instagram, premios) se muestra resaltado como `[a definir]`,
@@ -64,7 +82,10 @@ Cloudflare Pages, proyecto `mundial-cuarteto` en la cuenta de Phyros, con integr
 
 ### Landing de anuncio
 
-Proyecto de Cloudflare Pages `mundial-cuarteto-landing` (cuenta de Phyros), **sin integración con Git**: se publica a mano.
+Proyecto de Cloudflare Pages `mundial-cuarteto-landing` (cuenta de Phyros), sin integración con Git. La publica el workflow
+`.github/workflows/landing.yml` en cada push a `main` (después de `lint`, `build` y `build:anuncio`), con el secreto
+`CLOUDFLARE_API_TOKEN` (token con permiso **Cloudflare Pages: Edit**) y la variable `CLOUDFLARE_ACCOUNT_ID` del repo. Sin el
+secreto, el workflow compila y avisa. A mano:
 
 ```bash
 pnpm build:anuncio

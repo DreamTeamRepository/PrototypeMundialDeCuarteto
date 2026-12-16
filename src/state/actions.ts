@@ -1,9 +1,9 @@
-import { EVENTO } from '@/data/evento'
-import type { AdultoResponsable, Borrador, CategoriaId, Estado, Inscripcion, Integrante } from '@/data/types'
+import { CATEGORIAS, EVENTO } from '@/data/evento'
+import type { AdultoResponsable, Asignacion, Borrador, CategoriaId, ConfigJurado, Estado, Inscripcion, Integrante, Sesion } from '@/data/types'
 import { edadAl, esFechaValida } from '@/lib/fechas'
 import { borrarVideos } from '@/lib/videos'
-import { inscripcionRepetida } from './selectors'
-import { getState, initialState, setState } from './store'
+import { hayDiscrepancia, inscripcionRepetida, juradoConMenosCarga, videoListo } from './selectors'
+import { getState, initialState, setState, type DemoState } from './store'
 
 const integranteVacio = (): Integrante => ({ nombre: '', apellido: '', dni: '', nacimiento: '', email: '', celular: '', ciudad: '', provincia: '' })
 export const responsableVacio = (): AdultoResponsable => ({ nombre: '', dni: '', vinculo: '', celular: '', autorizacion: '' })
@@ -108,4 +108,123 @@ export function cambiarEstado(id: string, estado: Estado) {
 export function reiniciarDemo() {
   setState(() => initialState())
   void borrarVideos().catch(() => {})
+}
+
+/* Sesión, jurado y evaluación */
+
+const usuario = (s: DemoState) => (s.sesion ? `${s.sesion.nombre}${s.sesion.rol === 'organizacion' ? ' (organización)' : ''}` : 'Sistema')
+
+/** Agrega una fila al registro de auditoría (solo se agregan, nunca se editan ni se borran). */
+const conAuditoria = (s: DemoState, accion: string, detalle: string, quien = usuario(s)): DemoState => ({
+  ...s,
+  auditoria: [{ id: `au-${Date.now().toString(36)}-${s.auditoria.length}`, fecha: new Date().toISOString(), usuario: quien, accion, detalle }, ...s.auditoria],
+})
+
+export function iniciarSesion(sesion: Sesion) {
+  setState((s) => conAuditoria({ ...s, sesion }, 'Ingreso', `${sesion.nombre} entró como ${sesion.rol === 'organizacion' ? 'organización' : sesion.rol}`, sesion.nombre))
+}
+
+export function cerrarSesion() {
+  setState((s) => ({ ...s, sesion: null }))
+}
+
+/** Asigna un jurado a una inscripción y lo deja en el registro. */
+function asignar(s: DemoState, insc: Inscripcion, juradoId: string, tercero = false, quien = 'Sistema'): DemoState {
+  const a: Asignacion = { id: `as-${Date.now().toString(36)}-${s.asignaciones.length}`, inscripcionId: insc.id, juradoId, creada: new Date().toISOString(), estado: 'pendiente', tercero }
+  const nombre = s.jurados.find((j) => j.id === juradoId)?.nombre ?? juradoId
+  return conAuditoria({ ...s, asignaciones: [...s.asignaciones, a] }, tercero ? 'Tercer jurado' : 'Asignación automática', `${insc.codigo} → ${nombre}`, quien)
+}
+
+/**
+ * Reparto automático: cada video listo queda con N jurados de su categoría, eligiendo al que tiene menos pendientes.
+ * Devuelve cuántas asignaciones nuevas hizo.
+ */
+export function repartir(quien = 'Sistema') {
+  let nuevas = 0
+  setState((s0) => {
+    let s = s0
+    for (const insc of s.inscripciones) {
+      if (!videoListo(insc)) continue
+      const activas = () => s.asignaciones.filter((a) => a.inscripcionId === insc.id && a.estado !== 'excusada' && !a.tercero).length
+      while (activas() < s.config.juradosPorVideo) {
+        const j = juradoConMenosCarga(insc, s.jurados, s.asignaciones)
+        if (!j) break
+        s = asignar(s, insc, j.id, false, quien)
+        nuevas++
+      }
+    }
+    return s
+  })
+  return nuevas
+}
+
+/** El jurado guarda (o corrige) su puntaje. Si los dos primeros difieren más que el umbral, se suma un tercero. */
+export function puntuar(asignacionId: string, puntajes: number[], comentario: string) {
+  setState((s0) => {
+    const a = s0.asignaciones.find((x) => x.id === asignacionId)
+    const insc = a && s0.inscripciones.find((i) => i.id === a.inscripcionId)
+    if (!a || !insc) return s0
+    const corrige = s0.evaluaciones.some((e) => e.asignacionId === asignacionId)
+    let s: DemoState = {
+      ...s0,
+      asignaciones: s0.asignaciones.map((x) => (x.id === asignacionId ? { ...x, estado: 'evaluada' } : x)),
+      evaluaciones: [...s0.evaluaciones.filter((e) => e.asignacionId !== asignacionId), { asignacionId, puntajes, comentario, fecha: new Date().toISOString() }],
+    }
+    s = conAuditoria(s, corrige ? 'Corrección de puntaje' : 'Puntaje', `${insc.codigo}: ${puntajes.join(' · ')}`)
+    const yaTieneTercero = s.asignaciones.some((x) => x.inscripcionId === insc.id && x.tercero)
+    if (!yaTieneTercero && hayDiscrepancia(insc.id, s)) {
+      const j = juradoConMenosCarga(insc, s.jurados, s.asignaciones)
+      if (j) s = asignar(s, insc, j.id, true)
+    }
+    return s
+  })
+}
+
+/** El jurado se excusa (conoce a la pareja, por ejemplo) y el video pasa a otro. */
+export function excusarse(asignacionId: string, motivo: string) {
+  setState((s0) => {
+    const a = s0.asignaciones.find((x) => x.id === asignacionId)
+    const insc = a && s0.inscripciones.find((i) => i.id === a.inscripcionId)
+    if (!a || !insc) return s0
+    let s = conAuditoria({ ...s0, asignaciones: s0.asignaciones.map((x) => (x.id === asignacionId ? { ...x, estado: 'excusada', motivoExcusa: motivo } : x)) }, 'Excusa', `${insc.codigo}: ${motivo}`)
+    const j = juradoConMenosCarga(insc, s.jurados, s.asignaciones)
+    if (j) s = asignar(s, insc, j.id, !!a.tercero)
+    return s
+  })
+}
+
+export function altaJurado(nombre: string, email: string, categorias: CategoriaId[]) {
+  setState((s) =>
+    conAuditoria(
+      { ...s, jurados: [...s.jurados, { id: `j-${Date.now().toString(36)}`, nombre, email, categorias, activo: true }] },
+      'Alta de jurado',
+      `${nombre} (${categorias.map((c) => CATEGORIAS[c].nombre).join(' y ')}) · invitación a ${email}`,
+    ),
+  )
+}
+
+const NOMBRES_CONFIG: Record<keyof ConfigJurado, string> = { juradosPorVideo: 'Jurados por video', umbral: 'Umbral de discrepancia', cupo: 'Cupo por categoría', normalizar: 'Normalización' }
+
+export function cambiarConfig(config: ConfigJurado) {
+  setState((s) => {
+    const antes = s.config
+    const cambios = (Object.keys(config) as (keyof ConfigJurado)[]).filter((k) => config[k] !== antes[k]).map((k) => `${NOMBRES_CONFIG[k]}: ${String(antes[k])} → ${String(config[k])}`)
+    return cambios.length ? conAuditoria({ ...s, config }, 'Configuración', cambios.join(' · ')) : s
+  })
+}
+
+/** Confirma las finalistas de una categoría. Si se aparta del ranking, el motivo es obligatorio y queda registrado. */
+export function confirmarFinalistas(categoria: CategoriaId, ids: string[], motivo: string) {
+  setState((s) => {
+    const codigos = s.inscripciones.filter((i) => ids.includes(i.id)).map((i) => i.codigo)
+    const inscripciones = s.inscripciones.map((i) => (i.categoria !== categoria ? i : { ...i, estado: ids.includes(i.id) ? ('finalista' as const) : i.estado === 'finalista' ? ('recibida' as const) : i.estado }))
+    return conAuditoria({ ...s, inscripciones }, 'Finalistas confirmadas', `${CATEGORIAS[categoria].nombre}: ${codigos.join(', ')}${motivo ? ` · Motivo: ${motivo}` : ''}`)
+  })
+}
+
+/** Lo que en el sitio real hace el servidor: cuando un video termina de procesarse, entra al reparto. */
+export function tickDemo() {
+  const s = getState()
+  const faltan = s.inscripciones.some((i) => videoListo(i) && s.asignaciones.filter((a) => a.inscripcionId === i.id && a.estado !== 'excusada').length === 0)
+  if (faltan) repartir()
 }
