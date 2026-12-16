@@ -43,4 +43,5 @@ jobs:
           command: pages deploy dist-anuncio --project-name mundial-cuarteto-landing --branch main --commit-hash ${{ github.sha }}
       - name: Avisar si falta el token
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.HAY_TOKEN != 'true'
-        run: echo "::warning::Falta el secreto CLOUDFLARE_API_TOKEN (permiso Cloudflare Pages Edit): la landing no se publicó."
+        run: |
+          echo "::warning::Falta el secreto CLOUDFLARE_API_TOKEN (permiso Cloudflare Pages Edit): la landing no se publicó."
