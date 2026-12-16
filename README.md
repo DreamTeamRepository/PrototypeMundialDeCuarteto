@@ -54,6 +54,9 @@ pnpm install
 pnpm dev        # http://localhost:5173
 pnpm build      # tsc -b + vite build → dist/ (prototipo completo, demo)
 pnpm build:anuncio  # landing de anuncio → dist-anuncio/
+pnpm test       # vitest: la lógica del jurado (nota, discrepancias, normalización, ranking, reparto)
+pnpm e2e:demo http://localhost:5195     # recorrido de la demo en un navegador real (con vite preview de dist/)
+pnpm e2e:anuncio http://localhost:5194  # chequeo de la landing (con vite preview de dist-anuncio/)
 pnpm lint       # oxlint
 pnpm preview
 ```
@@ -63,9 +66,9 @@ pnpm preview
 | Modo | Comando | Qué tiene | Dónde |
 |---|---|---|---|
 | **Demo** (por defecto) | `pnpm build` | Todo: las tres páginas, la inscripción, el panel y el botón "Prototipo · demo" | <https://mundial-cuarteto.phyros.net> |
-| **Anuncio** (etapa 1) | `pnpm build:anuncio` | Las tres páginas sin inscripción ni panel y sin la marca de demo. Los botones "Inscríbete aquí" llevan a las bases y dicen "Inscripciones desde [fecha]"; `/inscripcion` y `/organizacion` vuelven al inicio | <https://mundial-cuarteto-landing.pages.dev> |
+| **Anuncio** (etapa 1) | `pnpm build:anuncio` | Las tres páginas sin inscripción ni panel y sin la marca de demo. Los botones "Inscríbete aquí" llevan a las bases y dicen "Inscripciones desde [fecha]"; `/inscripcion` y `/organizacion` vuelven al inicio | <https://mundial-cuarteto-landing.phyros.net> (también `mundial-cuarteto-landing.pages.dev`) |
 
-El modo sale de `import.meta.env.MODE` (`src/lib/modo.ts`); los botones de inscripción pasan por `components/site/CtaInscripcion.tsx`.
+El modo sale de `import.meta.env.MODE` (`src/lib/modo.ts`); los botones de inscripción pasan por `components/site/CtaInscripcion.tsx`. La demo se carga aparte (`lazy` en `App.tsx`): la landing no incluye su código ni sus datos. Los metadatos para compartir (título, URL, imagen) salen de `.env` (demo) y `.env.anuncio` (landing).
 
 ## Deploy
 
@@ -82,10 +85,11 @@ Cloudflare Pages, proyecto `mundial-cuarteto` en la cuenta de Phyros, con integr
 
 ### Landing de anuncio
 
-Proyecto de Cloudflare Pages `mundial-cuarteto-landing` (cuenta de Phyros), sin integración con Git. La publica el workflow
-`.github/workflows/landing.yml` en cada push a `main` (después de `lint`, `build` y `build:anuncio`), con el secreto
-`CLOUDFLARE_API_TOKEN` (token con permiso **Cloudflare Pages: Edit**) y la variable `CLOUDFLARE_ACCOUNT_ID` del repo. Sin el
-secreto, el workflow compila y avisa. A mano:
+Proyecto de Cloudflare Pages `mundial-cuarteto-landing` (cuenta de Phyros), sin integración con Git, con el dominio
+`mundial-cuarteto-landing.phyros.net`. La publica el workflow `.github/workflows/landing.yml` en cada push a `main`, después de
+`lint`, `test`, los dos builds y los chequeos de navegador. El token (`CLOUDFLARE_API_TOKEN`, solo **Cloudflare Pages: Edit**,
+copia en Infisical `/PrototypeMundialDeCuarteto`) es un secreto del environment `production`, que solo acepta la rama `main`;
+`CLOUDFLARE_ACCOUNT_ID` es una variable del repo. A mano:
 
 ```bash
 pnpm build:anuncio

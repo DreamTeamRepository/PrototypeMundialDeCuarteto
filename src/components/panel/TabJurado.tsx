@@ -62,6 +62,12 @@ export function TabJurado({ ahora, soloLectura }: { ahora: number; soloLectura: 
   const sesion = useDemo((s) => s.sesion)
   const res = useMemo(() => resultados(lista, { asignaciones, evaluaciones, config }, ahora), [lista, asignaciones, evaluaciones, config, ahora])
   const discrepancias = lista.filter((i) => res.get(i.id)?.estado === 'discrepancia')
+  const faltanJurados = lista.filter((i) => {
+    const e = res.get(i.id)?.estado
+    if (e === 'procesando' || e === 'sin-asignar') return false
+    const activas = asignaciones.filter((a) => a.inscripcionId === i.id && a.estado !== 'excusada' && !a.tercero).length
+    return activas < config.juradosPorVideo
+  })
   const sinAsignar = lista.filter((i) => res.get(i.id)?.estado === 'sin-asignar').length
   const promedio = (id: string) => {
     const notas = asignaciones.filter((a) => a.juradoId === id).flatMap((a) => evaluaciones.filter((e) => e.asignacionId === a.id)).map(notaDe)
@@ -159,6 +165,15 @@ export function TabJurado({ ahora, soloLectura }: { ahora: number; soloLectura: 
           </ul>
         )}
       </section>
+
+      {faltanJurados.length > 0 && (
+        <section aria-labelledby="faltan-titulo" className="mt-8 rounded-2xl bg-danger-soft p-4 text-danger">
+          <h2 id="faltan-titulo" className="font-bold">Faltan jurados en {faltanJurados.length} {faltanJurados.length === 1 ? 'video' : 'videos'}</h2>
+          <p className="mt-1 text-sm">
+            {faltanJurados.map((i) => i.codigo).join(', ')}: no queda ningún jurado libre de su categoría (por excusas). Sumá un jurado y repartí.
+          </p>
+        </section>
+      )}
 
       {!soloLectura && (
         <div className="mt-8">

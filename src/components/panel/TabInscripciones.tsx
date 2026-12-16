@@ -113,21 +113,19 @@ function Acciones({ insc }: { insc: Inscripcion }) {
           <Star className="size-4" aria-hidden /> Preseleccionar
         </Button>
       )}
-      {insc.estado !== 'finalista' && (
-        <Button size="sm" variant="tinta" onClick={() => set('finalista', `${insc.codigo} es finalista. En el sitio real les llega el aviso por mail.`)}>
-          <Award className="size-4" aria-hidden /> Elegir finalista
-        </Button>
-      )}
       {insc.estado !== 'no-seleccionada' && insc.estado !== 'finalista' && (
         <Button size="sm" variant="ghost" onClick={() => set('no-seleccionada', `${insc.codigo} marcada como no seleccionada.`)}>
           <XCircle className="size-4" aria-hidden /> No seleccionar
         </Button>
       )}
-      {insc.estado !== 'recibida' && (
+      {insc.estado !== 'recibida' && insc.estado !== 'finalista' && (
         <Button size="sm" variant="ghost" onClick={() => set('recibida', `${insc.codigo} volvió a "Recibida".`)}>
           <Undo2 className="size-4" aria-hidden /> Volver a recibida
         </Button>
       )}
+      <p className="flex w-full items-center gap-1.5 text-xs text-muted">
+        <Award className="size-3.5" aria-hidden /> Las finalistas se confirman en la pestaña Ranking. Cada cambio queda en la auditoría.
+      </p>
     </div>
   )
 }

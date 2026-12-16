@@ -45,8 +45,8 @@ function Evaluar({ item, onListo }: { item: Item; onListo: () => void }) {
   }
   const confirmarExcusa = () => {
     if (!excusa?.trim()) return
-    excusarse(item.a.id, excusa.trim())
-    toast(`Te excusaste de ${item.insc.codigo}: el video pasa a otro jurado.`, 'info')
+    const hubo = excusarse(item.a.id, excusa.trim())
+    toast(hubo ? `Te excusaste de ${item.insc.codigo}: el video pasa a otro jurado.` : `Te excusaste de ${item.insc.codigo}. No queda otro jurado libre: la organización tiene que sumar uno.`, 'info')
     onListo()
   }
   return (

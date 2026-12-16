@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { CheckCircle2, Info, X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { useToasts } from '@/state/store'
+import { useToasts } from '@/state/toasts'
 import { cn } from '@/lib/utils'
 
 export function Toaster() {

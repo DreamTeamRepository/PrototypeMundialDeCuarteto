@@ -8,6 +8,9 @@
     "build": "tsc -b && vite build",
     "build:anuncio": "tsc -b && vite build --mode anuncio --outDir dist-anuncio",
     "lint": "oxlint",
+    "test": "vitest run",
+    "e2e:demo": "node e2e/demo-check.mjs",
+    "e2e:anuncio": "node e2e/anuncio-check.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -24,6 +27,7 @@
     "tailwind-merge": "3.7.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@tailwindcss/vite": "4.3.3",
     "@types/canvas-confetti": "1.9.0",
     "@types/node": "24.19.1",
@@ -31,9 +35,11 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.1",
     "oxlint": "1.86.0",
+    "playwright": "1.65.2",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
-    "vite": "8.3.1"
+    "vite": "8.3.1",
+    "vitest": "5.1.2"
   },
   "packageManager": "pnpm@10.28.1"
 }

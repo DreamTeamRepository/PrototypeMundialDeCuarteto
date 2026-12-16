@@ -2,7 +2,7 @@ import { CATEGORIAS, EVENTO } from '@/data/evento'
 import type { AdultoResponsable, Asignacion, Borrador, CategoriaId, ConfigJurado, Estado, Inscripcion, Integrante, Sesion } from '@/data/types'
 import { edadAl, esFechaValida } from '@/lib/fechas'
 import { borrarVideos } from '@/lib/videos'
-import { hayDiscrepancia, inscripcionRepetida, juradoConMenosCarga, videoListo } from './selectors'
+import { ESTADOS, hayDiscrepancia, inscripcionRepetida, juradoConMenosCarga, videoListo } from './selectors'
 import { getState, initialState, setState, type DemoState } from './store'
 
 const integranteVacio = (): Integrante => ({ nombre: '', apellido: '', dni: '', nacimiento: '', email: '', celular: '', ciudad: '', provincia: '' })
@@ -101,8 +101,13 @@ export function inscribirEnOtraCategoria(insc: Inscripcion) {
   }))
 }
 
+/** Cambio de estado a mano desde la ficha. Queda en el registro; las finalistas se confirman en el ranking. */
 export function cambiarEstado(id: string, estado: Estado) {
-  setState((s) => ({ ...s, inscripciones: s.inscripciones.map((i) => (i.id === id ? { ...i, estado } : i)) }))
+  setState((s) => {
+    const insc = s.inscripciones.find((i) => i.id === id)
+    if (!insc || insc.estado === estado) return s
+    return conAuditoria({ ...s, inscripciones: s.inscripciones.map((i) => (i.id === id ? { ...i, estado } : i)) }, 'Cambio de estado', `${insc.codigo}: ${ESTADOS[insc.estado].nombre} → ${ESTADOS[estado].nombre}`)
+  })
 }
 
 export function reiniciarDemo() {
@@ -180,17 +185,20 @@ export function puntuar(asignacionId: string, puntajes: number[], comentario: st
   })
 }
 
-/** El jurado se excusa (conoce a la pareja, por ejemplo) y el video pasa a otro. */
+/** El jurado se excusa (conoce a la pareja, por ejemplo) y el video pasa a otro. Devuelve si hubo reemplazo. */
 export function excusarse(asignacionId: string, motivo: string) {
+  let reemplazo = false
   setState((s0) => {
     const a = s0.asignaciones.find((x) => x.id === asignacionId)
     const insc = a && s0.inscripciones.find((i) => i.id === a.inscripcionId)
     if (!a || !insc) return s0
     let s = conAuditoria({ ...s0, asignaciones: s0.asignaciones.map((x) => (x.id === asignacionId ? { ...x, estado: 'excusada', motivoExcusa: motivo } : x)) }, 'Excusa', `${insc.codigo}: ${motivo}`)
     const j = juradoConMenosCarga(insc, s.jurados, s.asignaciones)
-    if (j) s = asignar(s, insc, j.id, !!a.tercero)
+    reemplazo = !!j
+    s = j ? asignar(s, insc, j.id, !!a.tercero) : conAuditoria(s, 'Falta jurado', `${insc.codigo}: no queda ningún jurado de ${CATEGORIAS[insc.categoria].nombre.toLowerCase()} para reemplazar`, 'Sistema')
     return s
   })
+  return reemplazo
 }
 
 export function altaJurado(nombre: string, email: string, categorias: CategoriaId[]) {
@@ -224,6 +232,8 @@ export function confirmarFinalistas(categoria: CategoriaId, ids: string[], motiv
 
 /** Lo que en el sitio real hace el servidor: cuando un video termina de procesarse, entra al reparto. */
 export function tickDemo() {
+  // Solo la pestaña que se está mirando: así dos pestañas no reparten a la vez.
+  if (document.visibilityState !== 'visible') return
   const s = getState()
   const faltan = s.inscripciones.some((i) => videoListo(i) && s.asignaciones.filter((a) => a.inscripcionId === i.id && a.estado !== 'excusada').length === 0)
   if (faltan) repartir()

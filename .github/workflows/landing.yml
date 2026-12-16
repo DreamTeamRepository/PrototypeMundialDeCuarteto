@@ -1,5 +1,6 @@
-# Lint + build de los dos modos en cada push y PR. En main, además, publica la landing de anuncio en Cloudflare Pages
-# (proyecto mundial-cuarteto-landing). La demo completa la publica la integración Git de Cloudflare (proyecto mundial-cuarteto).
+# En cada push y PR: lint, tests, build de los dos modos y chequeos de navegador (demo y landing).
+# En main, además, publica la landing de anuncio en Cloudflare Pages (proyecto mundial-cuarteto-landing). El token vive en
+# el environment "production", que solo acepta la rama main. La demo completa la publica la integración Git de Cloudflare.
 name: landing
 
 on:
@@ -16,11 +17,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-deploy:
+  verificar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      HAY_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,16 +31,36 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm test
       - run: pnpm build
       - run: pnpm build:anuncio
-      - name: Publicar la landing de anuncio
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.HAY_TOKEN == 'true'
-        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Chequeos de navegador
+        run: |
+          pnpm exec vite preview --outDir dist --port 5195 --strictPort &
+          pnpm exec vite preview --outDir dist-anuncio --port 5194 --strictPort &
+          for p in 5195 5194; do for i in $(seq 1 30); do curl -sf "http://localhost:$p/" > /dev/null && break; sleep 1; done; done
+          pnpm e2e:demo http://localhost:5195
+          pnpm e2e:anuncio http://localhost:5194
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-anuncio
+          path: dist-anuncio
+          retention-days: 3
+
+  publicar:
+    needs: verificar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-anuncio
+          path: dist-anuncio
+      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist-anuncio --project-name mundial-cuarteto-landing --branch main --commit-hash ${{ github.sha }}
-      - name: Avisar si falta el token
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.HAY_TOKEN != 'true'
-        run: |
-          echo "::warning::Falta el secreto CLOUDFLARE_API_TOKEN (permiso Cloudflare Pages Edit): la landing no se publicó."

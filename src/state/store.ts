@@ -6,8 +6,6 @@ import type { Asignacion, Borrador, ConfigJurado, EntradaAuditoria, Evaluacion, 
  * Estado de la demo. Vive en localStorage y se sincroniza entre pestañas: con la inscripción en una pestaña
  * y el panel de la organización en otra, la inscripción nueva aparece sola.
  */
-export type Toast = { id: number; texto: string; tono?: 'ok' | 'info' }
-
 export type DemoState = {
   version: number
   inscripciones: Inscripcion[]
@@ -40,7 +38,19 @@ export function initialState(): DemoState {
   }
 }
 
-function load(): DemoState {
+/** La sesión es de cada pestaña (sessionStorage): así se puede tener la organización en una y un jurado en otra. */
+const KEY_SESION = `${KEY}-sesion`
+
+function leerSesion(): Sesion | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(KEY_SESION) ?? 'null') as Sesion | null
+  } catch {
+    return null
+  }
+}
+
+/** Lo compartido entre pestañas, tal como está guardado (sin la sesión). */
+function persistido(): DemoState | null {
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) {
@@ -50,19 +60,25 @@ function load(): DemoState {
   } catch {
     /* estado corrupto: se arranca de cero */
   }
-  return initialState()
+  return null
 }
 
-let state: DemoState = load()
+let state: DemoState = { ...(persistido() ?? initialState()), sesion: leerSesion() }
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
 export const getState = () => state
 
+/**
+ * Cambia el estado. Parte de lo último guardado (otra pestaña pudo haber escrito hace un instante), así no se pisan
+ * cambios entre pestañas; la sesión es siempre la de esta pestaña.
+ */
 export function setState(fn: (s: DemoState) => DemoState) {
-  state = fn(state)
+  const base = persistido()
+  state = fn(base ? { ...base, sesion: state.sesion } : state)
   try {
-    localStorage.setItem(KEY, JSON.stringify(state))
+    localStorage.setItem(KEY, JSON.stringify({ ...state, sesion: null }))
+    sessionStorage.setItem(KEY_SESION, JSON.stringify(state.sesion))
   } catch {
     /* sin espacio: la demo sigue en memoria */
   }
@@ -71,7 +87,7 @@ export function setState(fn: (s: DemoState) => DemoState) {
 
 window.addEventListener('storage', (e) => {
   if (e.key !== KEY) return
-  state = load()
+  state = { ...(persistido() ?? initialState()), sesion: state.sesion }
   emit()
 })
 
@@ -100,24 +116,4 @@ function selectorCache<T>(select: (s: DemoState) => T) {
   }
 }
 
-/* Toasts: fuera del estado persistido. */
-let toasts: Toast[] = []
-const toastListeners = new Set<() => void>()
-export function toast(texto: string, tono: Toast['tono'] = 'ok') {
-  const t = { id: Date.now() + Math.random(), texto, tono }
-  toasts = [...toasts, t]
-  toastListeners.forEach((l) => l())
-  setTimeout(() => {
-    toasts = toasts.filter((x) => x.id !== t.id)
-    toastListeners.forEach((l) => l())
-  }, 4200)
-}
-export function useToasts() {
-  return useSyncExternalStore(
-    (l) => {
-      toastListeners.add(l)
-      return () => toastListeners.delete(l)
-    },
-    () => toasts,
-  )
-}
+export { toast, useToasts, type Toast } from './toasts'
